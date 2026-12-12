@@ -1,0 +1,6 @@
+{
+  "name": "AdabEdits",
+  "description": "Premiere Pro CEP panel for SFX, Video, Adjustments, Sequences, Stems, and Audio Editing with Reverb.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
