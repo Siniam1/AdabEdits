@@ -1,0 +1,15 @@
+ADABEDITS — THIRD-PARTY LICENSES
+
+1. mpg123-decoder (bundled in js/mpg123-decoder.min.js)
+   License: MIT
+   Copyright 2021-2025 Ethan Halsall (wasm-audio-decoders)
+   https://github.com/eshaz/wasm-audio-decoders
+
+2. StemRoller (architecture reference / optional external runtime reuse)
+   License: Public Domain (Unlicense) or MIT No Attribution
+   https://github.com/stemrollerapp/stemroller
+
+3. Demucs (external local CLI/model backend, not bundled in this ZIP)
+   License: MIT License — Copyright (c) Meta Platforms, Inc. and affiliates
+   https://github.com/facebookresearch/demucs
+   Note: If redistributing PyTorch/CUDA runtime binaries separately, comply with PyTorch (BSD-3-Clause) and NVIDIA CUDA EULA terms.

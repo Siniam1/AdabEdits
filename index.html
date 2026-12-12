@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AdabEdits</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg class="lgFilters" width="0" height="0" aria-hidden="true">
+    <defs>
+      <filter id="lg-ambient-refract" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="6" result="softMap"/>
+        <feDisplacementMap in="SourceGraphic" in2="softMap" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="glassAmbient" aria-hidden="true">
+    <div class="ambientOrb orbTop"></div>
+    <div class="ambientOrb orbMid"></div>
+    <div class="ambientOrb orbBottom"></div>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="brandTitle"><span class="brandAdab">Adab</span><span class="brandEdits">Edits</span></span>
+    </div>
+    <button id="settingsBtn" class="iconbtn" type="button" title="Library folder info" aria-label="Library folder info">•••</button>
+  </header>
+
+  <div class="searchrow">
+    <input id="search" type="search" placeholder="Search your library" aria-label="Search your library">
+    <button id="addBtn" class="addbtn" type="button">＋ Add</button>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Library sections">
+    <button class="tab active" type="button" data-kind="sfx">Sound FX</button>
+    <button class="tab" type="button" data-kind="video">Video</button>
+    <button class="tab" type="button" data-kind="stems">Stems</button>
+    <button class="tab" type="button" data-kind="adjustment">Adjustments</button>
+  </nav>
+
+  <main>
+    <div id="libraryToolbar" class="toolbar">
+      <span id="count">0 assets</span>
+      <button id="folderBtn" class="textbtn" type="button">＋ Add folder</button>
+    </div>
+
+    <section id="assetList" class="assetlist"></section>
+
+    <section id="stemView" class="stemview hidden">
+      <div class="stemCard">
+        <div class="stemRowHead">
+          <div class="stemTitleBlock">
+            <strong>Local AI Stem Engine</strong>
+            <div id="stemEngineStatus" class="stemMeta">Checking Demucs engine…</div>
+          </div>
+          <div class="stemHeadActions">
+            <button id="stemVerifyBtn" class="secondaryBtn" type="button" title="Verify installed stem tools in directory">Verify</button>
+            <button id="stemInstallerToggleBtn" class="secondaryBtn" type="button">Installer</button>
+          </div>
+        </div>
+        <div id="stemGpuStatus" class="stemMeta"></div>
+
+        <div id="stemInstallerBox" class="stemDividerSection">
+          <label class="fieldLabel" for="stemInstallDirInput">Install Directory</label>
+          <div class="stemSourceRow">
+            <input id="stemInstallDirInput" type="text" placeholder="Choose directory to install Demucs + FFmpeg + Models">
+            <button id="stemChooseDirBtn" class="secondaryBtn" type="button">Choose…</button>
+          </div>
+
+          <div class="stemOptionsGrid" style="margin-top:10px">
+            <label class="fieldLabel">Model Pack
+              <select id="stemModelPack" class="selectInput">
+                <option value="standard">Standard (htdemucs 4-stem)</option>
+                <option value="all">All models (4-stem + FT + 6-stem)</option>
+              </select>
+            </label>
+            <div class="stemInstallBtnRow">
+              <button id="stemInstallBtn" class="whiteAction" type="button" style="flex:1">Download &amp; Install</button>
+              <button id="stemInstallCancelBtn" class="cancelEdit hidden" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <div id="stemInstallProgressWrap" class="stemProgressWrap hidden">
+            <div class="stemProgressTrack"><div id="stemInstallProgressBar" class="stemProgressBar"></div></div>
+            <div id="stemInstallProgressText" class="stemMeta">Preparing download…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stemCard">
+        <label class="fieldLabel" for="stemLibrarySelect">Source Audio</label>
+        <div class="stemSourceRow">
+          <select id="stemLibrarySelect" class="selectInput">
+            <option value="">Choose from library or browse file…</option>
+          </select>
+          <button id="stemBrowseBtn" class="secondaryBtn" type="button">Browse…</button>
+        </div>
+        <div id="stemFileInfo" class="stemMeta">No audio file selected.</div>
+
+        <div class="stemOptionsGrid">
+          <label class="fieldLabel">Model
+            <select id="stemModel" class="selectInput">
+              <option value="htdemucs">htdemucs (4 stems · fast)</option>
+              <option value="htdemucs_ft">htdemucs_ft (4 stems · high quality)</option>
+              <option value="htdemucs_6s">htdemucs_6s (6 stems · guitar/piano)</option>
+            </select>
+          </label>
+          <label class="fieldLabel">Device
+            <select id="stemDevice" class="selectInput">
+              <option value="auto">Auto (NVIDIA CUDA if found)</option>
+              <option value="cuda">NVIDIA CUDA GPU</option>
+              <option value="cpu">CPU</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="stemActions">
+          <button id="stemRunBtn" class="whiteAction" type="button">Separate stems</button>
+          <button id="stemCancelBtn" class="cancelEdit hidden" type="button">Cancel</button>
+        </div>
+
+        <div id="stemProgressWrap" class="stemProgressWrap hidden">
+          <div class="stemProgressTrack"><div id="stemProgressBar" class="stemProgressBar"></div></div>
+          <div id="stemProgressText" class="stemMeta">Preparing…</div>
+        </div>
+      </div>
+
+      <div id="stemResultsCard" class="stemCard hidden">
+        <div class="stemRowHead">
+          <strong>Extracted Stems (WAV)</strong>
+          <button id="stemSaveSelectedBtn" class="whiteAction" type="button">Save selected to library</button>
+        </div>
+        <div id="stemResultsList" class="stemResultsList"></div>
+        <audio id="stemPreviewAudio" preload="metadata"></audio>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div id="status">Ready · Drag media into your Premiere timeline</div>
+    <button id="refreshBtn" class="refresh" type="button" title="Refresh library" aria-label="Refresh library">↻</button>
+  </footer>
+
+  <div id="editor" class="editor hidden" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="editorTop">
+      <div class="editorTitleWrap">
+        <strong id="editorTitle">Audio Editor</strong>
+        <div id="editorSubtitle" class="editorSubtitle"></div>
+      </div>
+      <button id="closeEditor" class="closeEditor" type="button" title="Close without saving" aria-label="Close editor">×</button>
+    </div>
+
+    <div class="waveWrap">
+      <canvas id="waveCanvas" width="900" height="150"></canvas>
+      <div class="waveMetaRow">
+        <div id="waveStatus" class="waveStatus">Loading waveform…</div>
+        <div id="waveTimeReadout" class="waveStatus tabular">0.000s</div>
+      </div>
+    </div>
+
+    <div class="editorControls">
+      <div class="trimGrid">
+        <label>In Point (sec)
+          <input id="editIn" type="number" min="0" step="0.001" value="0">
+        </label>
+        <label>Out Point (sec)
+          <input id="editOut" type="number" min="0" step="0.001" value="">
+        </label>
+      </div>
+
+      <div class="gainHead">
+        <label for="editGain">Volume / Gain</label>
+        <button id="gainResetBtn" class="gainValueBtn" type="button" title="Reset gain to 0.0 dB"><strong id="gainValue">0.0 dB</strong></button>
+      </div>
+      <input id="editGain" class="gainSlider" type="range" min="-60" max="12" step="0.5" value="0">
+      <div class="gainScale"><span>-60 dB</span><span>0 dB</span><span>+12 dB</span></div>
+
+      <audio id="editorAudio" preload="metadata"></audio>
+
+      <div class="previewBar">
+        <button id="audioEditorPreview" class="previewPlay" type="button">▶ Preview original</button>
+        <button id="audioEditorPreviewEdited" class="previewPlay" type="button">▶ Preview edited</button>
+        <button id="audioEditorStop" class="previewStop" type="button" title="Stop and reset playback">■ Stop</button>
+      </div>
+    </div>
+
+    <div id="editorFeedback" class="editorFeedback hidden" role="status"></div>
+
+    <div class="editorFooter">
+      <span>Edits save a trimmed, gain-adjusted WAV to your library profile. Your original source stays untouched.</span>
+      <div class="editorFooterBtns">
+        <button id="revertEdit" class="cancelEdit hidden" type="button">Revert to original</button>
+        <button id="cancelEdit" class="cancelEdit" type="button">Close</button>
+        <button id="saveEdit" class="whiteAction" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="preview" class="preview hidden">
+    <div class="previewhead">
+      <strong id="previewName">Preview</strong>
+      <button id="closePreview" type="button" aria-label="Close preview">×</button>
+    </div>
+    <audio id="audioPreview" controls></audio>
+    <video id="videoPreview" controls></video>
+  </div>
+
+  <div id="stemVerifyModal" class="verifyBackdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stemVerifyTitle">
+    <div class="verifyCard">
+      <div class="editorTop" style="margin-bottom:8px">
+        <div class="editorTitleWrap">
+          <strong id="stemVerifyTitle">Verify Stem Engine Files</strong>
+          <div id="stemVerifyDirLabel" class="editorSubtitle"></div>
+        </div>
+        <button id="stemVerifyCloseBtn" class="closeEditor" type="button" title="Close" aria-label="Close verification">×</button>
+      </div>
+      <div id="stemVerifySummary" class="stemMeta" style="margin-bottom:10px"></div>
+      <div id="stemVerifyList" class="verifyList"></div>
+      <div class="verifyFooter">
+        <button id="stemVerifyCancelBtn" class="cancelEdit" type="button">Cancel</button>
+        <button id="stemVerifyCleanBtn" class="cancelEdit" type="button">Clean Reinstall All</button>
+        <button id="stemVerifyProceedBtn" class="whiteAction" type="button">Verify &amp; Install Missing</button>
+      </div>
+    </div>
+  </div>
+
+  <input id="browserFileFallback" type="file" multiple accept="audio/*,video/*" class="hidden">
+
+  <script src="js/CSInterface.js"></script>
+  <script src="js/mpg123-decoder.min.js"></script>
+  <script src="js/audioDecoder.js"></script>
+  <script src="js/stemSeparator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
