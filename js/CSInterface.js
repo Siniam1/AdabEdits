@@ -1,0 +1,2 @@
+/* Minimal CEP interface bridge fallback. Premiere provides CSInterface globally in normal CEP installations. */
+(function(){if(window.CSInterface)return;window.CSInterface=function(){};CSInterface.prototype.evalScript=function(script,cb){try{if(window.__adobe_cep__)window.__adobe_cep__.evalScript(script,cb);else if(cb)cb('NO_CEP');}catch(e){if(cb)cb('ERROR:'+e.message);}};})();
